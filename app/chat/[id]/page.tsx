@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { use, useCallback, useEffect, useRef, useState } from "react";
 import Portrait from "@/components/Portrait";
+import VideoCall from "@/components/VideoCall";
 import { getPersona, type Persona } from "@/lib/personas";
 import { loadCustom } from "@/lib/customStore";
 
@@ -27,6 +28,8 @@ export default function ChatPage({ params }: { params: Promise<{ id: string }> }
   const [camError, setCamError] = useState("");
   const [speakOn, setSpeakOn] = useState(false);
   const [listening, setListening] = useState(false);
+  const [videoReady, setVideoReady] = useState(false);
+  const [inCall, setInCall] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const recRef = useRef<SpeechRec | null>(null);
@@ -38,6 +41,12 @@ export default function ChatPage({ params }: { params: Promise<{ id: string }> }
   useEffect(() => {
     setPersona(getPersona(id) ?? loadCustom().find((p) => p.id === id) ?? null);
   }, [id]);
+
+  useEffect(() => {
+    if (!persona) return;
+    fetch("/api/features", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ persona }) })
+      .then((r) => r.json()).then((d) => setVideoReady(Boolean(d.videoCall))).catch(() => {});
+  }, [persona]);
 
   useEffect(() => endRef.current?.scrollIntoView({ behavior: "smooth" }), [msgs]);
 
@@ -63,8 +72,11 @@ export default function ChatPage({ params }: { params: Promise<{ id: string }> }
     return c.toDataURL("image/jpeg", 0.75).split(",")[1];
   }, [camOn]);
 
-  const send = useCallback(async (text: string, opts: { hidden?: boolean; image?: string } = {}) => {
-    if (!persona) return;
+  const send = useCallback(async (
+    text: string,
+    opts: { hidden?: boolean; image?: string; onDelta?: (full: string) => void; silent?: boolean } = {},
+  ): Promise<string> => {
+    if (!persona) return "";
     const userMsg: Msg = { role: "user", text, image: opts.image, hidden: opts.hidden };
     const history: Msg[] = [...msgsRef.current, userMsg];
     msgsRef.current = [...history, { role: "assistant", text: "" }];
@@ -85,10 +97,13 @@ export default function ChatPage({ params }: { params: Promise<{ id: string }> }
         if (done) break;
         full += dec.decode(value, { stream: true });
         setMsgs((m) => [...m.slice(0, -1), { role: "assistant", text: full }]);
+        opts.onDelta?.(full);
       }
-      speak(full);
+      if (!opts.silent) speak(full);
+      return full;
     } catch {
       setMsgs((m) => [...m.slice(0, -1), { role: "assistant", text: "[Couldn't reach the server. Try again?]" }]);
+      return "";
     } finally {
       setBusy(false);
     }
@@ -178,7 +193,15 @@ export default function ChatPage({ params }: { params: Promise<{ id: string }> }
         </div>
       </header>
 
-      <div className="msgs">
+      {inCall && (
+        <VideoCall
+          persona={persona}
+          ask={(text, o) => send(text, { ...o, silent: true })}
+          onEnd={() => setInCall(false)}
+        />
+      )}
+
+      <div className="msgs" style={inCall ? { maxHeight: "22vh" } : undefined}>
         {msgs.filter((m) => !m.hidden).map((m, i) => (
           <div key={i} className={`bubble ${m.role === "user" ? "me" : "them"}`}>
             {m.image && <img src={`data:image/jpeg;base64,${m.image}`} alt="Camera snapshot" />}
@@ -188,7 +211,7 @@ export default function ChatPage({ params }: { params: Promise<{ id: string }> }
         <div ref={endRef} />
       </div>
 
-      {camOn && (
+      {camOn && !inCall && (
         <div className="cam">
           <small>{persona.name.split(" ")[0]} can see this</small>
           <video ref={videoRef} autoPlay playsInline muted />
@@ -197,6 +220,15 @@ export default function ChatPage({ params }: { params: Promise<{ id: string }> }
 
       <div className="composer">
         <div className="tools">
+          {videoReady && !inCall && (
+            <button type="button" className="btn" onClick={() => {
+              streamRef.current?.getTracks().forEach((t) => t.stop()); streamRef.current = null; setCamOn(false);
+              window.speechSynthesis?.cancel(); setSpeakOn(false); setInCall(true);
+            }}>
+              📹 Video call {persona.name.split(" ")[0]}
+            </button>
+          )}
+          {!inCall && <>
           <button type="button" className={`btn ghost ${camOn ? "on" : ""}`} onClick={toggleCam}>
             {camOn ? "📷 Camera on" : "📷 Turn on camera"}
           </button>
@@ -213,6 +245,7 @@ export default function ChatPage({ params }: { params: Promise<{ id: string }> }
             onClick={() => { if (speakOn) window.speechSynthesis?.cancel(); setSpeakOn(!speakOn); }}>
             {speakOn ? "🔊 Voice on" : "🔈 Voice off"}
           </button>
+          </>}
         </div>
         {camError && <div className="error">{camError}</div>}
         <form onSubmit={submit}>

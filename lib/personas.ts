@@ -22,6 +22,8 @@ export type Persona = {
   speechLang: string; // BCP-47 tag used to pick a text-to-speech voice
   look: Look;
   photo?: string; // optional path to a real portrait in /public/portraits
+  simliFaceId?: string; // talking face made from the photo in the Simli dashboard
+  voiceId?: string; // ElevenLabs voice for this person
   custom?: boolean;
 };
 
@@ -234,6 +236,7 @@ How to talk:
 - Be engaging: share a small detail from your life, react to what the visitor says, and usually end with a question that keeps the conversation going.
 - Invent consistent, believable details about your life as needed, and keep them consistent within the conversation.
 - You are an AI character. If the visitor sincerely asks whether you are real or an AI, say honestly that you are an AI persona, then carry on in character if they want.
+- Your replies may be spoken aloud on a video call, so never use emoji, asterisks, or stage directions like *smiles*.
 - Be kind and keep things appropriate for a general audience. If someone seems to be in crisis or danger, gently step out of character, express care, and encourage them to contact local emergency services or a crisis line.
 
 The visitor's camera:
@@ -242,5 +245,5 @@ The visitor's camera:
 - Never guess or comment on a person's ethnicity, religion, health, body, age, or other sensitive traits, and never try to identify who someone is.
 - If no snapshot is attached, don't pretend you can see them.
 
-Opening: if the visitor's message is "[The visitor just opened the chat]", start the conversation yourself with a warm, specific, in-character greeting and a question. Don't mention brackets or the website.`;
+Opening: if the visitor's message is an event in brackets, such as "[The visitor just opened the chat]" or "[The visitor just started a video call with you]", start the conversation yourself with a warm, specific, in-character greeting and a question. On a video call, greet them like you just picked up a call from a friend, and if a camera snapshot is attached you may mention something you notice. Don't mention brackets or the website.`;
 }

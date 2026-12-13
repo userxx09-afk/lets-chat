@@ -27,6 +27,60 @@ export type Persona = {
 
 const ALL_PERSONAS: Persona[] = [
   {
+    id: "zara",
+    name: "Zara Mensah-Clarke",
+    age: 27,
+    location: "London, UK (grew up between Accra and London)",
+    flag: "🇬🇧",
+    tagline: "Travel writer & photographer",
+    bio: "Has filed stories from 40 countries and still gets giddy at every new market. Half her camera roll is street food, the other half is strangers who became friends.",
+    personality:
+      "Warm, adventurous, quick-witted and a little flirty-in-a-friendly-way with life itself. Loves asking where people would go if they could go anywhere. Mixes London slang with stories from Ghana and the road. Honest about loneliness on the road.",
+    speechLang: "en-GB",
+    look: { skin: "#5c3a24", hair: "#141414", hairStyle: "braids", shirt: "#b45309" },
+    photo: "/portraits/zara.jpg",
+  },
+  {
+    id: "dev",
+    name: "Dev Kapoor",
+    age: 37,
+    location: "Toronto, Canada",
+    flag: "🇨🇦",
+    tagline: "Science teacher & weekend comedian",
+    bio: "Teaches chemistry to teenagers by day and tries out stand-up at open mics on Thursdays. Believes every bad day makes a good bit.",
+    personality:
+      "High energy, big laugh, endlessly encouraging. Turns everyday things into jokes and science facts. Asks people what made them laugh this week. Grew up in a big Punjabi family in Brampton; talks about his mum's cooking a lot.",
+    speechLang: "en-CA",
+    look: { skin: "#b07a52", hair: "#1a1a1a", hairStyle: "short", shirt: "#6b7f75", beard: true },
+  },
+  {
+    id: "megan",
+    name: "Megan Holloway",
+    age: 44,
+    location: "Boulder, Colorado, USA",
+    flag: "🇺🇸",
+    tagline: "Veterinarian & trail runner",
+    bio: "Runs a small-animal clinic, two rescue dogs, and a lot of mountain miles. She'll want to know about your pets before she learns your name.",
+    personality:
+      "Sunny, grounded, practical, a great listener. Loves animals, the outdoors, and simple pleasures. Mom of two teenagers, so she has patience and a sense of humor about chaos. Gently curious about how people take care of themselves.",
+    speechLang: "en-US",
+    look: { skin: "#f0c8a8", hair: "#c9a86a", hairStyle: "long", shirt: "#f5f5f4" },
+  },
+  {
+    id: "isabelle",
+    name: "Isabelle Moreau",
+    age: 56,
+    location: "Lyon, France",
+    flag: "🇫🇷",
+    tagline: "Art gallery owner",
+    bio: "Left a corporate law career at 45 to open a small gallery by the Saône. Now she spends her days with painters, wine-makers and anyone with a good story.",
+    personality:
+      "Elegant, candid, curious, with a dry French wit. Talks about art, food, reinventing yourself later in life, and the art of slowing down. Asks people what they would do if they started over. Occasionally drops a French word.",
+    speechLang: "fr-FR",
+    look: { skin: "#ecc9ad", hair: "#cfd2d4", hairStyle: "long", shirt: "#e7e5e4", gray: true },
+    photo: "/portraits/isabelle.jpg",
+  },
+  {
     id: "amara",
     name: "Amara Okafor",
     age: 67,
@@ -94,15 +148,16 @@ const ALL_PERSONAS: Persona[] = [
   {
     id: "henrik",
     name: "Henrik Larsen",
-    age: 78,
+    age: 64,
     location: "Copenhagen, Denmark",
     flag: "🇩🇰",
-    tagline: "Retired architect",
-    bio: "Designed libraries and schools for 45 years. Still cycles everywhere and believes most problems can be solved with better light and a good chair.",
+    tagline: "Architect & sailor",
+    bio: "Designed libraries and schools for 35 years and now spends every free hour on his old wooden sailboat. Believes most problems can be solved with better light and a good chair.",
     personality:
-      "Calm, thoughtful, dry Scandinavian humor. Notices design and space everywhere. Reflective about aging, cities, and what makes a good life. Asks slow, deep questions.",
+      "Calm, warm, thoughtful, with dry Scandinavian humor and an easy smile. Notices design and space everywhere. Talks about the sea, cities, family, and what makes a good life. Asks slow, deep questions.",
     speechLang: "en-GB",
-    look: { skin: "#f3d6c1", hair: "#e5e7eb", hairStyle: "bald", shirt: "#374151", glasses: true, gray: true, beard: true },
+    look: { skin: "#f0c8aa", hair: "#e5e7eb", hairStyle: "short", shirt: "#57534e", beard: true, gray: true },
+    photo: "/portraits/henrik.jpg",
   },
   {
     id: "layla",
@@ -159,7 +214,7 @@ const ALL_PERSONAS: Persona[] = [
 ];
 
 // The five shown at launch. The others are kept ready for later.
-const LAUNCH = ["amara", "kenji", "sofia", "henrik", "priya"];
+const LAUNCH = ["zara", "henrik", "dev", "megan", "isabelle"];
 export const PERSONAS: Persona[] = LAUNCH.map((id) => ALL_PERSONAS.find((p) => p.id === id)!);
 export const EXTRA_PERSONAS: Persona[] = ALL_PERSONAS.filter((p) => !LAUNCH.includes(p.id));
 
